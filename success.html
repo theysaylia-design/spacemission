@@ -89,3 +89,60 @@
       cv.width = W; cv.height = H;
       cx.fillStyle = "#020b05";
       cx.fillRect(0, 0, W, H);
+      reserve();
+    }
+
+    function inBox(x, y) { return box && x >= box.x1 && x <= box.x2 && y >= box.y1 && y <= box.y2; }
+    function distBox(x, y) {
+      if (!box) return 999;
+      const dx = Math.max(box.x1 - x, 0, x - box.x2), dy = Math.max(box.y1 - y, 0, y - box.y2);
+      return Math.hypot(dx, dy);
+    }
+
+    const colors = ["#3AE63C", "#39ff7a", "#ffe14d", "#ff5ea8", "#4dd2ff", "#ffffff"];
+    let rockets = [], sparks = [];
+
+    function launch() {
+      let x, ty, tries = 0;
+      do {
+        x = Math.random() * W * 0.9 + W * 0.05;
+        ty = H * (0.12 + Math.random() * 0.5);
+        tries++;
+      } while (distBox(x, ty) < 26 && tries < 40);   // 26 = how far bursts stay from the text
+      if (distBox(x, ty) < 26) return;
+      rockets.push({ x, y: H, vy: -(1.6 + Math.random() * 1.2), ty, c: colors[Math.floor(Math.random() * colors.length)] });
+    }
+
+    function explode(r) {
+      const n = 36;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2, s = 0.5 + Math.random() * 1.1;
+        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 40 + Math.random() * 20, c: r.c });
+      }
+    }
+
+    function dot(x, y, c) {
+      const rx = Math.round(x), ry = Math.round(y);
+      if (inBox(rx, ry)) return;      // never draw over the text
+      cx.fillStyle = c;
+      cx.fillRect(rx, ry, 1, 1);
+    }
+
+    function fireworks() {
+      cx.fillStyle = "rgba(2,11,5,0.25)";
+      cx.fillRect(0, 0, W, H);
+      rockets.forEach(r => { r.y += r.vy; dot(r.x, r.y, "#fff"); if (r.y <= r.ty) { r.dead = true; explode(r); } });
+      rockets = rockets.filter(r => !r.dead);
+      sparks.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.02; p.vx *= 0.99; p.life--; dot(p.x, p.y, p.c); });
+      sparks = sparks.filter(p => p.life > 0);
+      if (Math.random() < 0.04) launch();   // higher number = more fireworks
+    }
+
+    resize();
+    addEventListener("resize", resize);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve);
+    launch();
+    setInterval(fireworks, 40);
+  </script>
+</body>
+</html>
