@@ -19,7 +19,17 @@
     align-items: flex-start;
     padding: 24px;
   }
+  #fx {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    z-index: 0;
+  }
   #t {
+    position: relative;
+    z-index: 1;
     color: #3AE63C;
     font: clamp(13px, 3.8vw, 18px)/1.8 "Michroma", sans-serif;
     white-space: pre-wrap;
@@ -31,11 +41,12 @@
 </style>
 </head>
 <body>
+  <canvas id="fx"></canvas>
   <div id="t"></div>
 
   <script>
     // Placeholder message: change this later.
-const msg = "SIGNAL SENDT!\n\nDere klarte det, agenter!\n\nRedningsskipet er på vei, og snart er jeg hjemme hos familien min igjen.\n\nTusen takk for hjelpen. Sjekk postkassen. Der ligger en liten overraskelse til dere.";
+    const msg = "SIGNAL SENDT!\n\nDere klarte det, agenter!\n\nRedningsskipet er på vei, og snart er jeg hjemme hos familien min igjen.\n\nTusen takk for hjelpen. Sjekk postkassen. Der ligger en liten overraskelse til dere.";
     const el = document.getElementById("t");
     let i = 0;
 
@@ -45,6 +56,36 @@ const msg = "SIGNAL SENDT!\n\nDere klarte det, agenter!\n\nRedningsskipet er på
         setTimeout(type, 60);
       }
     })();
-  </script>
-</body>
-</html>
+
+    // ---------- Fireworks ----------
+    const cv = document.getElementById("fx");
+    const cx = cv.getContext("2d");
+    const SCALE = 4;          // bigger number = chunkier pixels
+    let W, H, box = null;
+
+    function reserve() {
+      const cs = getComputedStyle(el), par = el.parentNode, ps = getComputedStyle(par);
+      const avail = par.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+      const p = document.createElement("div");
+      p.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;white-space:pre-wrap;box-sizing:border-box;";
+      p.style.font = cs.font;
+      p.style.padding = cs.padding;
+      p.style.maxWidth = Math.min(parseFloat(cs.maxWidth) || 1e9, avail) + "px";
+      p.textContent = msg + "█";
+      par.appendChild(p);
+      el.style.width = p.offsetWidth + "px";
+      el.style.minHeight = p.offsetHeight + "px";
+      p.remove();
+      const b = el.getBoundingClientRect(), c = cv.getBoundingClientRect(), pad = 6;
+      box = {
+        x1: (b.left - c.left) / SCALE - pad, y1: (b.top - c.top) / SCALE - pad,
+        x2: (b.right - c.left) / SCALE + pad, y2: (b.bottom - c.top) / SCALE + pad
+      };
+    }
+
+    function resize() {
+      W = Math.ceil(innerWidth / SCALE);
+      H = Math.ceil(innerHeight / SCALE);
+      cv.width = W; cv.height = H;
+      cx.fillStyle = "#020b05";
+      cx.fillRect(0, 0, W, H);
