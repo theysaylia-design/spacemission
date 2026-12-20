@@ -19,7 +19,19 @@
     padding: 24px;
     font-family: "Michroma", sans-serif;
   }
-  .wrap { width: 100%; max-width: 560px; }
+  .wrap { width: 100%; max-width: 640px; }
+
+  #t {
+    color: #3AE63C;
+    font: clamp(13px, 3.8vw, 18px)/1.8 "Michroma", sans-serif;
+    white-space: pre-wrap;
+    text-shadow: 0 0 8px #39ff7a88;
+    margin-bottom: 32px;
+    min-height: 3.6em;
+  }
+  #t::after { content: "█"; animation: b 1s steps(1) infinite; }
+  @keyframes b { 50% { opacity: 0; } }
+
   .row { display: flex; flex-wrap: wrap; gap: 10px; }
   input {
     flex: 1 1 180px;
@@ -54,6 +66,8 @@
 </head>
 <body>
   <div class="wrap">
+    <div id="t"></div>
+
     <div class="row">
       <input id="c" autocomplete="off" autocapitalize="characters" placeholder="kode">
       <button id="go">SEND</button>
@@ -65,6 +79,18 @@
     // Placeholders: change the code and the link later.
     const CODE = "STARDUST";
     const NEXT = "success.html";
+
+    // Placeholder clue: change this later.
+    const CLUE = "LEDETRÅD 1\n\nJeg holder maten kald, og lyset tennes når du åpner døra mi.\n\nGå dit og se etter neste hint.";
+
+    const clueEl = document.getElementById("t");
+    let ci = 0;
+    (function typeClue() {
+      if (ci < CLUE.length) {
+        clueEl.textContent += CLUE[ci++];
+        setTimeout(typeClue, 60);
+      }
+    })();
 
     const input = document.getElementById("c");
     const msg = document.getElementById("msg");
