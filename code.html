@@ -55,8 +55,8 @@
 <body>
   <div class="wrap">
     <div class="row">
-      <input id="c" autocomplete="off" autocapitalize="characters" placeholder="ACCESS CODE">
-      <button id="go">SUBMIT</button>
+      <input id="c" autocomplete="off" autocapitalize="characters" placeholder="SKRIV KODEN HER">
+      <button id="go">SEND</button>
     </div>
     <div id="msg"></div>
   </div>
@@ -73,7 +73,7 @@
       if (input.value.trim().toUpperCase() === CODE) {
         window.location.href = NEXT;
       } else {
-        msg.textContent = "ACCESS DENIED. TRY AGAIN.";
+        msg.textContent = "FEIL KODE. PRØV IGJEN.";
       }
     }
 
