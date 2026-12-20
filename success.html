@@ -38,6 +38,15 @@
   }
   #t::after { content: "█"; animation: b 1s steps(1) infinite; }
   @keyframes b { 50% { opacity: 0; } }
+
+  /* The big first line */
+  .title {
+    font-size: clamp(20px, 6.2vw, 38px);
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    -webkit-text-stroke: 1.2px #3AE63C;   /* makes the letters thicker */
+    text-shadow: 0 0 14px #39ff7acc;
+  }
 </style>
 </head>
 <body>
@@ -45,14 +54,24 @@
   <div id="t"></div>
 
   <script>
-    // Placeholder message: change this later.
+    // Placeholder message: change this later. The first line becomes the big title.
     const msg = "SIGNAL SENDT!\n\nDere klarte det!\n\nRedningsskipet er på vei, og snart er jeg hjemme hos familien min igjen.\n\n Sjekk postkassen. Der ligger en liten overraskelse til dere.\n\nTusen takk for hjelpen!";
     const el = document.getElementById("t");
-    let i = 0;
 
+    const TITLE = msg.split("\n\n")[0];
+    const title = document.createElement("span");
+    title.className = "title";
+    const rest = document.createTextNode("");
+    el.appendChild(title);
+    el.appendChild(rest);
+
+    let i = 0;
     (function type() {
       if (i < msg.length) {
-        el.textContent += msg[i++];
+        const ch = msg[i];
+        if (i < TITLE.length) title.textContent += ch;
+        else rest.nodeValue += ch;
+        i++;
         setTimeout(type, 60);
       }
     })();
@@ -71,7 +90,11 @@
       p.style.font = cs.font;
       p.style.padding = cs.padding;
       p.style.maxWidth = Math.min(parseFloat(cs.maxWidth) || 1e9, avail) + "px";
-      p.textContent = msg + "█";
+      const pt = document.createElement("span");
+      pt.className = "title";
+      pt.textContent = TITLE;
+      p.appendChild(pt);
+      p.appendChild(document.createTextNode(msg.slice(TITLE.length) + "█"));
       par.appendChild(p);
       el.style.width = p.offsetWidth + "px";
       el.style.minHeight = p.offsetHeight + "px";
@@ -141,7 +164,7 @@
     resize();
     addEventListener("resize", resize);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve);
-    for (let k = 0; k < 4; k++) setTimeout(launch, k * 250);
+    for (let k = 0; k < 4; k++) setTimeout(launch, k *250);
     setInterval(fireworks, 40);
   </script>
 </body>
